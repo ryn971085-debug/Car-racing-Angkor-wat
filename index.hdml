@@ -1,0 +1,98 @@
+<!DOCTYPE html><html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Angkor Racing - Made by Haka Rie</title>
+  <style>
+    body, html {
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      font-family: Arial, sans-serif;
+    }
+    canvas {
+      display: block;
+      background: url('https://i.imgur.com/JJKM3ZK.jpg') no-repeat center center;
+      background-size: cover;
+    }
+    #mobileControls {
+      position: absolute;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 10px;
+    }
+    .btn {
+      background: rgba(0,0,0,0.5);
+      color: white;
+      border: none;
+      padding: 15px;
+      font-size: 20px;
+      border-radius: 10px;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="gameCanvas"></canvas>
+  <div id="mobileControls">
+    <button class="btn" onclick="keys.left = true">⬅️</button>
+    <button class="btn" onclick="keys.up = true">⬆️</button>
+    <button class="btn" onclick="keys.right = true">➡️</button>
+  </div>
+  <script>
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;const car = {
+  x: canvas.width / 2,
+  y: canvas.height / 2,
+  width: 40,
+  height: 80,
+  speed: 0,
+  angle: 0,
+  maxSpeed: 5
+};
+
+const keys = { left: false, right: false, up: false };
+
+window.addEventListener('keydown', e => {
+  if (e.key === 'ArrowLeft') keys.left = true;
+  if (e.key === 'ArrowRight') keys.right = true;
+  if (e.key === 'ArrowUp') keys.up = true;
+});
+
+window.addEventListener('keyup', e => {
+  if (e.key === 'ArrowLeft') keys.left = false;
+  if (e.key === 'ArrowRight') keys.right = false;
+  if (e.key === 'ArrowUp') keys.up = false;
+});
+
+function drawCar() {
+  ctx.save();
+  ctx.translate(car.x, car.y);
+  ctx.rotate(car.angle);
+  ctx.fillStyle = 'red';
+  ctx.fillRect(-car.width / 2, -car.height / 2, car.width, car.height);
+  ctx.restore();
+}
+
+function update() {
+  if (keys.up) car.speed = car.maxSpeed;
+  else car.speed *= 0.98;
+
+  if (keys.left) car.angle -= 0.05;
+  if (keys.right) car.angle += 0.05;
+
+  car.x += Math.sin(car.angle) * car.speed;
+  car.y -= Math.cos(car.angle) * car.speed;
+}
+
+function loop() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  update();
+  drawCar();
+  requestAnimationFrame(loop);
+}
+
+    
